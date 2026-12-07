@@ -1,0 +1,15 @@
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: review
+spec:
+  rules:
+    - http:
+        paths:
+          - path: /                # 모든 주소(/로 시작하는 것 전부)를
+            pathType: Prefix       # "앞부분이 같으면" 규칙으로 맞춰서
+            backend:
+              service:
+                name: review       # review Service의
+                port:
+                  number: 8080     # 8080 포트로 보낸다

@@ -1,0 +1,45 @@
+# 13_02: 1일차 Deployment + 설정(ConfigMap·Secret) + 상태 검사(probe) + 끄기 전 대기(preStop)
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: review
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: review
+  template:
+    metadata:
+      labels:
+        app: review
+    spec:
+      containers:
+        - name: app
+          image: review-app:1.0      # 4단계에서 1.1로 바꾼다
+          ports:
+            - containerPort: 8080
+          envFrom:                   # 1단계: 두 봉투의 값을 전부 환경 변수로
+            - configMapRef:
+                name: review-config
+            - secretRef:
+                name: review-db      # kubectl create secret … --from-env-file=db.env
+          env:
+            - name: APP_SERVER       # /actuator/info에 Pod 이름
+              valueFrom:
+                fieldRef:
+                  fieldPath: metadata.name
+          readinessProbe:            # 3단계: 손님 받아도 되나 → 아니면 Service가 안 보낸다
+            httpGet:
+              path: /actuator/health/readiness
+              port: 8080
+            periodSeconds: 5
+          livenessProbe:             # 3단계: 살아 있나 → 아니면 컨테이너를 다시 띄운다
+            httpGet:
+              path: /actuator/health/liveness
+              port: 8080
+            initialDelaySeconds: 30
+            periodSeconds: 10
+          lifecycle:
+            preStop:                 # 5단계: 내리기 전 10초 대기 — 그동안 Service 목록에서 빠진다
+              exec:
+                command: ["sleep", "10"]

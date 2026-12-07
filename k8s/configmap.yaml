@@ -1,0 +1,14 @@
+# 13_02 1단계: 비밀이 아닌 설정 — 이미지 밖에 둔다 (12장 app.env의 나머지 줄)
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: review-config
+data:
+  SPRING_PROFILES_ACTIVE: postgres
+  SPRING_JPA_SHOW_SQL: "false"
+  # Supabase 무료 풀러는 연결 수가 적다 → Pod 하나당 3개 (Pod가 늘면 연결도 는다)
+  SPRING_DATASOURCE_HIKARI_MAXIMUM_POOL_SIZE: "3"
+  # 3단계: /actuator/health/readiness · liveness 를 켠다
+  MANAGEMENT_ENDPOINT_HEALTH_PROBES_ENABLED: "true"
+  # 5단계: 끌 때 처리 중인 요청은 끝내고 내린다 (Spring Boot 3.3은 기본이 바로 끄기)
+  SERVER_SHUTDOWN: graceful
